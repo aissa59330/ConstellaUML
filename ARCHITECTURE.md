@@ -66,7 +66,7 @@ maxGraph reste une solution de repli pour un démarrage plus rapide, au prix des
 
 ## 5. Rendu & édition
 
-- `Graphics` (inspiré de Canvas2D) : `rect, roundRect, ellipse, polygon, path, text, image, clip, transform` ; implémenté par `CanvasGraphics` (écran, HiDPI), `SvgGraphics` (export, presse-papiers), `PdfGraphics` (jsPDF).
+- `Graphics` (inspiré de Canvas2D) : `rect, roundRect, ellipse, polygon, path, text, image, clip, transform` ; implémenté par `CanvasGraphics` (écran, HiDPI), `SvgGraphics` (export, presse-papiers), `PdfGraphics` (export PDF, sans dépendance).
 - Chaque type de vue implémente `measure(g)`, `arrange()`, `draw(g)`, `hitTest(p)` et `handles()`. Les compartiments (nom, attributs, opérations) sont des sous-vues, comme dans `.mdj`.
 - Couleurs : les variables (`$blue9`) sont résolues au dessin selon le thème ; le texte est mesuré avec un cache.
 - Calques : diagramme (mis en cache dans un bitmap) / sélection et poignées / aperçu de l'outil courant, pour garder 60 fps en déplacement.
@@ -85,7 +85,7 @@ maxGraph reste une solution de repli pour un démarrage plus rapide, au prix des
 
 - `.mdj` : lecture en flux (fichiers de plusieurs Mo), résolution des `$ref` en deux passes, migration des couleurs. Écriture **déterministe** : ordre des clés fixe (`_type, _id, _parent, name`, puis l'ordre alphabétique), indentation de 2, `\n` final. Les tableaux gardent l'ordre du modèle, ce qui produit des diffs Git minimaux.
 - `.mfj` : même sérialiseur, avec pour racine l'élément exporté.
-- Export : PNG/JPEG via `OffscreenCanvas`, SVG via `SvgGraphics`, PDF via jsPDF, HTML/Markdown via des templates et markdown-it.
+- Export : PNG/JPEG via `OffscreenCanvas`, SVG via `SvgGraphics`, PDF via `PdfGraphics`, HTML/Markdown via des templates et markdown-it.
 - Mermaid et PlantUML : parseurs écrits par nous (grammaires Chevrotain, Apache-2.0) vers un IR → commandes de création ; exporteurs à partir du modèle.
 - Comparaison de modèles : diff structurel par `_id` (ajouts, suppressions, changements de champs), avec repli par appariement nom + type quand les `_id` diffèrent.
 
@@ -153,6 +153,8 @@ Le poste de développement est un conteneur **Debian 12** (podman/distrobox sur 
 - **Routage** : les liens rectilignes et en rectangle arrondi sont routés automatiquement ; les liens obliques et courbes conservent les points intermédiaires de l'utilisateur.
 - **Couleurs** : les nouvelles vues utilisent les variables `$background` / `$foreground` ; à l'ouverture d'un ancien fichier en couleurs fixes, l'utilisateur peut les convertir.
 - **Export** : le SVG passe par le même code de dessin que l'écran (`Graphics`), ce qui garantit un export identique à l'affichage.
+
+- **PDF** : `render/pdf.ts` écrit un PDF vectoriel avec les polices standard (texte sélectionnable, rien à embarquer) ; les caractères qu'elles n'ont pas (σ, ⋈…) deviennent de petites images. L'aperçu et le fichier passent tous deux par `drawPage` (`render/page.ts`), donc l'aperçu montre la page exportée.
 
 ## 15. Décisions de la phase 2 (diagrammes UML)
 

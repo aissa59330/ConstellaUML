@@ -14,6 +14,7 @@ import * as s from "./store";
 import { Modal } from "./Modal";
 import { CodeGenDialog, QueryTreeDialog, ReverseDialog, SqlImportDialog } from "./CodeDialogs";
 import { ClaudeDialog } from "./ClaudeDialog";
+import { PdfDialog } from "./PdfDialog";
 
 const close = () => s.setDialog(null);
 const selectedViews = () => s.selection().filter((e) => meta.isKindOf(e._type, "View"));
@@ -430,6 +431,9 @@ export function Dialogs() {
         <Switch>
           <Match when={d().kind === "export"}>
             <ExportDialog />
+          </Match>
+          <Match when={d().kind === "exportPdf"}>
+            <PdfDialog />
           </Match>
           <Match when={d().kind === "color"}>
             <ColorDialog field={(d() as { field: "fillColor" }).field} />

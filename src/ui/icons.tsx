@@ -295,6 +295,7 @@ const P: Record<string, () => JSX.Element> = {
       <path d="M11 5V3a1 1 0 00-1-1H3a1 1 0 00-1 1v7a1 1 0 001 1h2" />
     </>
   ),
+  chevronLeft: () => <path d="M10 3L5 8l5 5" />,
   chevronRight: () => <path d="M6 3l5 5-5 5" />,
   chevronDown: () => <path d="M3 6l5 5 5-5" />,
   more: () => <path d="M3 8h.01M8 8h.01M13 8h.01" stroke-width="2.5" />,

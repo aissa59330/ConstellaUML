@@ -1,12 +1,14 @@
-// Image export (PNG / JPEG / SVG) of one or all diagrams, and copy to clipboard.
+// Image export (PNG / JPEG / SVG) and PDF export of one or all diagrams, and copy to clipboard.
 import type { Element } from "../core/element";
 import { meta } from "../core/meta/registry";
-import { canvasMeasurer, CanvasGraphics } from "../render/canvas";
+import { canvasMeasurer, CanvasGraphics, rasterizeText } from "../render/canvas";
 import { type Theme, resolveColor } from "../render/colors";
 import { arrangeDiagram, diagramBounds, drawDiagram, exportSvg } from "../render/diagram";
+import { NATURAL_SCALE, type PageOptions, drawPage, layoutPage } from "../render/page";
+import { PdfDocument } from "../render/pdf";
 import { t } from "./i18n";
 import * as platform from "./platform";
-import { activeDiagram, repo, theme, toast } from "./store";
+import { activeDiagram, projectName, repo, theme, toast } from "./store";
 
 export type ImageFormat = "png" | "jpeg" | "svg";
 
@@ -47,6 +49,8 @@ export async function encode(diagram: Element, o: ImageOptions): Promise<Uint8Ar
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+export const allDiagrams = (): Element[] => [...repo.all()].filter((e) => meta.isKindOf(e._type, "Diagram"));
+
 const safe = (name: string) => (name || "diagram").replace(/[\\/:*?"<>|]+/g, "_");
 
 export async function exportCurrent(o: ImageOptions): Promise<string | null> {
@@ -62,7 +66,7 @@ export async function exportCurrent(o: ImageOptions): Promise<string | null> {
 export async function exportAll(o: ImageOptions): Promise<number> {
   const folder = await platform.pickFolder();
   if (folder === null) return 0;
-  const diagrams = [...repo.all()].filter((e) => meta.isKindOf(e._type, "Diagram"));
+  const diagrams = allDiagrams();
   const used = new Set<string>();
   for (const d of diagrams) {
     let name = safe(d.name);
@@ -88,4 +92,46 @@ export async function copyDiagramImage(o: Partial<ImageOptions> = {}): Promise<v
   } catch {
     toast(t("toast.clipboardUnsupported"), "error");
   }
+}
+
+// ---- PDF ----------------------------------------------------------------------------
+
+const pageCtx = { repo, measure: canvasMeasurer };
+
+/** One page per diagram. */
+export async function encodePdf(diagrams: Element[], title: string, o: PageOptions): Promise<Uint8Array> {
+  const doc = new PdfDocument(canvasMeasurer, title, rasterizeText);
+  for (const d of diagrams) {
+    const layout = layoutPage(d, pageCtx, o);
+    drawPage(d, pageCtx, layout, o, doc.addPage(layout.width, layout.height));
+  }
+  return doc.toBytes();
+}
+
+export async function exportPdf(diagrams: Element[], o: PageOptions): Promise<string | null> {
+  if (!diagrams.length) return null;
+  const title = diagrams.length === 1 ? diagrams[0].name : projectName().replace(/\.mdj$/i, "");
+  const path = await platform.pickSavePath(`${safe(title)}.pdf`, [{ name: "PDF", extensions: ["pdf"] }]);
+  if (!path) return null;
+  await platform.writeBinary(path, await encodePdf(diagrams, title, o));
+  toast(t("export.done", { path: platform.basename(path) }));
+  return path;
+}
+
+/**
+ * Draws the PDF page of a diagram into `canvas`, as large as fits in the given
+ * box (CSS pixels). Returns the diagram's scale on paper (1 = actual size).
+ */
+export function previewPage(canvas: HTMLCanvasElement, diagram: Element, o: PageOptions, maxWidth: number, maxHeight: number): number {
+  const layout = layoutPage(diagram, pageCtx, o);
+  const fit = Math.min(maxWidth / layout.width, maxHeight / layout.height);
+  const density = window.devicePixelRatio || 1;
+  canvas.style.width = `${layout.width * fit}px`;
+  canvas.style.height = `${layout.height * fit}px`;
+  canvas.width = Math.max(1, Math.round(layout.width * fit * density));
+  canvas.height = Math.max(1, Math.round(layout.height * fit * density));
+  const c = canvas.getContext("2d")!;
+  c.scale(canvas.width / layout.width, canvas.height / layout.height);
+  drawPage(diagram, pageCtx, layout, o, new CanvasGraphics(c));
+  return layout.scale / NATURAL_SCALE;
 }

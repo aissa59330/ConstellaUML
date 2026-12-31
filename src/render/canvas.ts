@@ -1,4 +1,5 @@
 import { type FontSpec, type Graphics, type HAlign, type Point, type Rect, type StrokeStyle, type TextMeasurer, cssFont } from "./graphics";
+import type { TextImage } from "./pdf";
 
 const measureCache = new Map<string, number>();
 let measureCtx: CanvasRenderingContext2D | null = null;
@@ -129,7 +130,22 @@ export class CanvasGraphics implements Graphics {
   }
 }
 
-/** Shared path tracing for rounded and curved polylines (canvas and SVG). */
+/** Opacity map of a text, for characters the PDF standard fonts cannot write. */
+export function rasterizeText(text: string, font: FontSpec): TextImage {
+  const RES = 6;
+  const pad = font.size * 0.25; // slanted or overhanging glyphs
+  const box = { x: -pad, y: -font.size, w: canvasMeasurer.width(text, font) + pad * 2, h: font.size * 2 };
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(box.w * RES);
+  canvas.height = Math.ceil(box.h * RES);
+  const c = canvas.getContext("2d")!;
+  c.scale(canvas.width / box.w, canvas.height / box.h);
+  new CanvasGraphics(c).text(text, pad, font.size, font, "#000000");
+  const { data } = c.getImageData(0, 0, canvas.width, canvas.height);
+  return { box, pixelWidth: canvas.width, pixelHeight: canvas.height, alpha: Uint8Array.from({ length: data.length / 4 }, (_, i) => data[i * 4 + 3]) };
+}
+
+/** Shared path tracing for rounded and curved polylines (canvas, SVG and PDF). */
 export function tracePath(
   pts: Point[],
   mode: "straight" | "rounded" | "curve",

@@ -191,6 +191,7 @@ export function reportError(e: unknown): void {
 
 export type DialogState =
   | { kind: "export" }
+  | { kind: "exportPdf" }
   | { kind: "color"; field: "fillColor" | "lineColor" | "fontColor" }
   | { kind: "font" }
   | { kind: "palette" }

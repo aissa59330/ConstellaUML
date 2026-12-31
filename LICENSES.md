@@ -16,7 +16,7 @@
 | Solid.js | UI | MIT | ☑ |
 | ELK.js | layout automatique | EPL-2.0 (utilisée comme bibliothèque non modifiée) | ☐ |
 | rbush | index spatial | MIT | ☐ |
-| jsPDF | export PDF | MIT | ☐ |
+| jsPDF | export PDF - finalement non utilisé : écrivain PDF écrit pour le projet (`src/render/pdf.ts`) | MIT | - |
 | markdown-it | documentation Markdown | MIT | ☑ |
 | Chevrotain | parseurs Mermaid/PlantUML/quick-edit | Apache-2.0 | ☐ |
 | web-tree-sitter + grammaires java/python/typescript/php | reverse engineering | MIT | ☐ |
