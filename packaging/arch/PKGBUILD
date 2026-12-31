@@ -3,7 +3,7 @@
 # Usage: put ConstellaUML_<version>_amd64.deb next to this file, then `makepkg -si`.
 # Each release also publishes the built package (constella-bin-*.pkg.tar.zst).
 pkgname=constella-bin
-pkgver=0.3.1
+pkgver=0.4.0
 pkgrel=1
 pkgdesc="Modeleur UML pour Linux (diagrammes UML, entité-relation, génération de code)"
 arch=('x86_64')
