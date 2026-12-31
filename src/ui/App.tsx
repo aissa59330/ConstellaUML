@@ -32,6 +32,13 @@ function isEditable(t: EventTarget | null): boolean {
   return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
 }
 
+/** Check boxes and lists keep the focus after a change but have no text undo of their own. */
+function hasTextUndo(t: EventTarget | null): boolean {
+  const el = t as HTMLElement;
+  return el.tagName !== "SELECT" && !(el.tagName === "INPUT" && /^(checkbox|radio|range|color)$/.test((el as HTMLInputElement).type));
+}
+
+const UNDO_KEYS = new Set(["Ctrl+Z", "Ctrl+Y", "Ctrl+Shift+Z"]);
 const TEXT_KEYS = new Set(["Ctrl+A", "Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+Z", "Ctrl+Y", "Ctrl+Shift+Z", "Delete", "Ctrl+Delete"]);
 
 export function App() {
@@ -43,7 +50,7 @@ export function App() {
     if (s.dialog()) return;
     if (isEditable(e.target)) {
       const chordStr = (e.ctrlKey || e.metaKey ? "Ctrl+" : "") + (e.shiftKey ? "Shift+" : "") + (e.key.length === 1 ? e.key.toUpperCase() : e.key);
-      if (!(e.ctrlKey || e.metaKey) || TEXT_KEYS.has(chordStr)) return;
+      if (!(e.ctrlKey || e.metaKey) || (TEXT_KEYS.has(chordStr) && (hasTextUndo(e.target) || !UNDO_KEYS.has(chordStr)))) return;
     }
     handleShortcut(e);
   };

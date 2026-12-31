@@ -46,4 +46,22 @@ describe("keymap parity (docs/keymap.md)", () => {
     expect(chord(ev({ key: "l", code: "KeyL", ctrlKey: true, altKey: true }))).toBe("Ctrl+Alt+L");
     expect(chord(ev({ key: "F4", code: "F4", shiftKey: true }))).toBe("Shift+F4");
   });
+
+  it("follows the letter typed, not its QWERTY position (AZERTY, QWERTZ, Cyrillic)", () => {
+    const ctrl = (key: string, code: string, init: KeyboardEventInit = {}) => chord(new KeyboardEvent("keydown", { key, code, ctrlKey: true, ...init }));
+    // AZERTY: A/Q and Z/W are swapped, M sits on the semicolon key.
+    expect(ctrl("z", "KeyW")).toBe("Ctrl+Z");
+    expect(ctrl("Z", "KeyW", { shiftKey: true })).toBe("Ctrl+Shift+Z");
+    expect(ctrl("w", "KeyZ")).toBe("Ctrl+W");
+    expect(ctrl("a", "KeyQ")).toBe("Ctrl+A");
+    expect(ctrl("q", "KeyA")).toBe("Ctrl+Q");
+    expect(ctrl("m", "Semicolon", { altKey: true })).toBe("Ctrl+Alt+M");
+    expect(ctrl("?", "KeyM", { shiftKey: true })).toBe("Ctrl+Shift+?");
+    expect(ctrl("&", "Digit1")).toBe("Ctrl+1");
+    // QWERTZ: Y and Z are swapped.
+    expect(ctrl("z", "KeyY")).toBe("Ctrl+Z");
+    // No Latin letter on the key: its position is the only hint.
+    expect(ctrl("я", "KeyZ")).toBe("Ctrl+Z");
+    expect(ctrl("€", "KeyE", { altKey: true })).toBe("Ctrl+Alt+E");
+  });
 });

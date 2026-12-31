@@ -457,20 +457,25 @@ export function dropModelOnDiagram(modelId: string, x: number, y: number): void 
 
 // ---- keyboard -----------------------------------------------------------------------
 
-/** Normalized chord for an event: "Ctrl+Shift+P", "Delete", "Ctrl+Alt+L"… */
+/**
+ * Normalized chord for an event: "Ctrl+Shift+P", "Delete", "Ctrl+Alt+L"…
+ * Letters follow the keyboard layout (Ctrl+Z is the key marked Z on AZERTY too);
+ * `code` is the QWERTY position, used only for keys without a Latin letter.
+ */
 export function chord(e: KeyboardEvent): string {
   const parts: string[] = [];
   if (e.ctrlKey || e.metaKey) parts.push("Ctrl");
   if (e.altKey) parts.push("Alt");
   if (e.shiftKey) parts.push("Shift");
   let k = e.key;
-  if (/^Digit\d$/.test(e.code)) k = e.code.slice(5);
+  if (/^[a-z]$/i.test(k)) k = k.toUpperCase();
+  else if (/^Digit\d$/.test(e.code)) k = e.code.slice(5);
   else if (e.code === "BracketLeft") k = "[";
   else if (e.code === "BracketRight") k = "]";
   else if (e.code === "Minus" || e.code === "NumpadSubtract") k = "-";
   else if (e.code === "Equal") k = e.shiftKey ? "+" : "=";
   else if (e.code === "NumpadAdd") k = "+";
-  else if (/^Key[A-Z]$/.test(e.code)) k = e.code.slice(3);
+  else if (/^Key[A-Z]$/.test(e.code) && (e.altKey || !/^[ -~]$/.test(k))) k = e.code.slice(3);
   else if (k.length === 1) k = k.toUpperCase();
   parts.push(k);
   return parts.join("+");
