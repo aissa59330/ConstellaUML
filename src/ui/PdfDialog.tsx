@@ -1,6 +1,6 @@
 // File ▸ Export PDF: paper, orientation, margin… next to a live preview of the page.
 import { For, Show, createEffect, createSignal, onCleanup, onMount } from "solid-js";
-import { MAX_SIDE, MIN_SIDE, type Orientation, PAPERS, type PageOptions, type Paper } from "../render/page";
+import { MAX_SIDE, MIN_SIDE, type Orientation, PAPERS, PAPER_GROUPS, type PageOptions, type Paper } from "../render/page";
 import { allDiagrams, exportPdf, previewPage } from "./exporting";
 import { t } from "./i18n";
 import { Icon } from "./icons";
@@ -101,14 +101,20 @@ export function PdfDialog() {
           </select>
           <label for="pdf-paper">{t("pdf.paper")}</label>
           <select id="pdf-paper" value={opts().paper} onChange={(e) => choosePaper(e.currentTarget.value as Paper)}>
-            <For each={Object.entries(PAPERS)}>
-              {([name, [w, h]]) => (
-                <option value={name}>
-                  {name} ({w} × {h} mm)
-                </option>
+            <option value="custom">{t("pdf.custom")}</option>
+            <For each={Object.entries(PAPER_GROUPS)}>
+              {([group, papers]) => (
+                <optgroup label={t(`pdf.papers.${group}`)}>
+                  <For each={Object.entries(papers)}>
+                    {([name, [w, h]]) => (
+                      <option value={name}>
+                        {name} ({w} × {h} mm)
+                      </option>
+                    )}
+                  </For>
+                </optgroup>
               )}
             </For>
-            <option value="custom">{t("pdf.custom")}</option>
           </select>
           <Show
             when={opts().paper === "custom"}

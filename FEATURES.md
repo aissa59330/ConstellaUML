@@ -51,7 +51,7 @@
 - [~] EXP-001 (P1) Boîte « Exporter l'image » (`Ctrl+Shift+E`) : portée (diagramme courant / tous), format PNG/JPEG/SVG, fond rempli, échelle 1x/2x, marge 0–32 px, Exporter / Tout exporter (dossier) / Copier dans le presse-papiers ; options mémorisées - JPEG inclus ; export testé (PNG/SVG/JPEG encodés), boîte non testée en natif
 - [x] EXP-002 (P1) PNG et SVG (phase 1), JPEG (P2)
 - [~] EXP-003 (P1) Copier le diagramme en image (`Ctrl+Shift+C`) - dépend du presse-papiers d'images de WebKitGTK
-- [~] EXP-004 (P2) Exporter en PDF (Fichier ▸ Exporter en PDF…) : portée, orientation, format de page, nom du diagramme en en-tête, marge, thème, **aperçu de la page** ; PDF vectoriel, une page par diagramme ; vérifié dans l'application native - *partiel* : formats A5 à A2, Letter et taille libre en mm ; manquent les autres formats (A0, A1, B, C, Legal, Tabloid…)
+- [~] EXP-004 (P2) Exporter en PDF (Fichier ▸ Exporter en PDF…) : portée, orientation, format de page, nom du diagramme en en-tête, marge, thème, **aperçu de la page** ; PDF vectoriel, une page par diagramme ; premiers formats vérifiés dans l'application native ; formats A0 à A10, B0 à B10, C0 à C10, Letter, Legal, Tabloid et taille libre en mm
 - [ ] EXP-005 (P3) Documentation HTML (arbre du modèle, pages par élément, images des diagrammes, documentation)
 - [ ] EXP-006 (P3) Documentation Markdown
 - [x] EXP-007 (P1) Export avec les couleurs du thème courant (clair/sombre)

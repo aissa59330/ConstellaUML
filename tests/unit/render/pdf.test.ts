@@ -5,7 +5,7 @@ import { Repository } from "../../../src/core/repository";
 import { buildAllDemos } from "../../../src/dev/demos";
 import { newProject } from "../../../src/io/mdj";
 import { approxMeasurer } from "../../../src/render/graphics";
-import { type PageOptions, drawPage, layoutPage, pageLayout } from "../../../src/render/page";
+import { PAPERS, PAPER_GROUPS, type PageOptions, type Paper, drawPage, layoutPage, pageLayout } from "../../../src/render/page";
 import { PdfDocument, type TextRasterizer } from "../../../src/render/pdf";
 
 const A4: PageOptions = { paper: "A4", customWidth: 100, customHeight: 80, orientation: "auto", margin: 10, header: true, theme: "light" };
@@ -29,12 +29,12 @@ describe("page layout", () => {
   it("takes a custom size as typed and keeps it within the PDF limits", () => {
     const l = pageLayout(tall, { ...A4, paper: "custom" });
     expect([l.width, l.height]).toEqual([mm(100), mm(80)]);
-    expect(pageLayout(tall, { ...A4, paper: "custom", customWidth: NaN, customHeight: 1e9 })).toMatchObject({ width: mm(50), height: mm(5000) });
+    expect(pageLayout(tall, { ...A4, paper: "custom", customWidth: NaN, customHeight: 1e9 })).toMatchObject({ width: mm(20), height: mm(5000) });
   });
 
   it("keeps the diagram inside the margins, whatever its size and position", () => {
     for (const b of [wide, tall, { x: 5, y: 5, w: 40, h: 30 }, { x: 0, y: 0, w: 0, h: 0 }])
-      for (const paper of ["A5", "A4", "A3", "custom"] as const)
+      for (const paper of [...(Object.keys(PAPERS) as Paper[]), "custom"] as Paper[])
         for (const margin of [0, 10, 40]) {
           const l = pageLayout(b, { ...A4, paper, margin });
           const e = 1e-6;
@@ -46,8 +46,36 @@ describe("page layout", () => {
         }
   });
 
+  it("offers every paper size of EXP-004, with consistent dimensions", () => {
+    const series = (l: string) => Array.from({ length: 11 }, (_, i) => `${l}${i}`);
+    expect(Object.keys(PAPERS)).toEqual([...series("A"), ...series("B"), ...series("C"), "Letter", "Legal", "Tabloid"]);
+    for (const g of [PAPER_GROUPS.a, PAPER_GROUPS.b, PAPER_GROUPS.c]) {
+      const sizes = Object.values(g) as (readonly [number, number])[];
+      // Each ISO size is the previous one cut in half, rounded down to the millimetre.
+      for (let i = 1; i < sizes.length; i++) {
+        expect(sizes[i][1]).toBe(sizes[i - 1][0]);
+        expect(Math.abs(sizes[i][0] - sizes[i - 1][1] / 2)).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("fills posters like an A4 page: diagram and header grow with the sheet", () => {
+    const b = { x: 0, y: 0, w: 300, h: 200 };
+    const a4 = pageLayout(b, A4), a0 = pageLayout(b, { ...A4, paper: "A0" });
+    expect(a0.scale / a4.scale).toBeCloseTo(a0.height / a4.height, 1);
+    expect(a0.header).toBeCloseTo(841 / 210);
+  });
+
+  it("keeps room for the diagram under the header on tiny sheets", () => {
+    for (const orientation of ["portrait", "landscape"] as const) {
+      const l = pageLayout(tall, { ...A4, paper: "A10", orientation, margin: 40 });
+      expect(tall.h * l.scale).toBeGreaterThan(l.height / 4);
+    }
+    expect(pageLayout(tall, A4).header).toBe(1);
+  });
+
   it("does not blow up small diagrams, and gives large ones more room on larger paper", () => {
-    expect(pageLayout({ x: 0, y: 0, w: 40, h: 30 }, { ...A4, paper: "A3" }).scale).toBeCloseTo(0.75 * 1.5);
+    expect(pageLayout({ x: 0, y: 0, w: 40, h: 30 }, A4).scale).toBeCloseTo(0.75 * 1.5);
     expect(pageLayout(wide, { ...A4, paper: "A3" }).scale).toBeGreaterThan(pageLayout(wide, A4).scale);
   });
 });
