@@ -1194,6 +1194,71 @@ textarea.field-input {
   color: var(--text-muted);
 }
 
+.pdf-dialog {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.pdf-dialog .form-grid {
+  align-content: start;
+}
+
+.pdf-wide {
+  grid-column: 1 / -1;
+}
+
+.pdf-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pdf-preview-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(440px, calc(100vh - 230px));
+  min-height: 160px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-3);
+}
+
+.pdf-preview-area canvas {
+  flex: none;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.pdf-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.pdf-note {
+  font-size: var(--fs-small);
+}
+
+.pdf-note.warning {
+  color: var(--danger);
+}
+
+@media (max-width: 760px) {
+  .pdf-dialog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pdf-preview-area {
+    height: 260px;
+  }
+}
+
 .palette {
   display: flex;
   flex-direction: column;
